@@ -1,0 +1,353 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Core VaultShell semantic tokens — 100% overridable via Theme Engine & Custom CSS */
+  --vs-bg-app: #1f1f1f;
+  --vs-bg-sidebar: #181818;
+  --vs-bg-ribbon: #181818;
+  --vs-bg-surface: #252526;
+  --vs-bg-elevated: #2a2a2c;
+  --vs-bg-hover: #2a2d2e;
+  --vs-bg-active: #37373d;
+  --vs-bg-input: #141414;
+  --vs-border: #2b2b2b;
+  --vs-border-strong: #3c3c3c;
+
+  --vs-text-primary: #d4d4d4;
+  --vs-text-secondary: #9d9d9d;
+  --vs-text-muted: #6e6e6e;
+
+  --vs-accent: #0078d4;
+  --vs-accent-hover: #1a86d8;
+  --vs-accent-fg: #ffffff;
+  --vs-accent-subtle: rgba(0, 120, 212, 0.14);
+
+  --vs-success: #2ea043;
+  --vs-warning: #d29922;
+  --vs-danger: #e5534b;
+
+  --vs-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-font-note: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --vs-font-size-ui: 13px;
+  --vs-font-size-note: 15px;
+  --vs-note-max-width: 740px;
+  --vs-radius-sm: 4px;
+  --vs-radius-md: 6px;
+  --vs-sidebar-width: 252px;
+}
+
+:root:not(.dark) {
+  --vs-bg-app: #ffffff;
+  --vs-bg-sidebar: #f8f8f8;
+  --vs-bg-ribbon: #f3f3f3;
+  --vs-bg-surface: #f3f3f3;
+  --vs-bg-elevated: #ffffff;
+  --vs-bg-hover: #e8e8e8;
+  --vs-bg-active: #e4e6f1;
+  --vs-bg-input: #ffffff;
+  --vs-border: #e5e5e5;
+  --vs-border-strong: #cccccc;
+  --vs-text-primary: #1e1e1e;
+  --vs-text-secondary: #616161;
+  --vs-text-muted: #8a8a8a;
+  --vs-accent: #005fb8;
+  --vs-accent-hover: #004e98;
+  --vs-accent-fg: #ffffff;
+  --vs-accent-subtle: rgba(0, 95, 184, 0.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--vs-bg-app);
+  color: var(--vs-text-primary);
+  font-family: var(--vs-font-ui);
+  font-size: var(--vs-font-size-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+[contenteditable='true'],
+[data-selectable='true'],
+.select-text,
+pre,
+code {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Clean minimal VS Code-style scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vs-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vs-text-muted);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+/* Glassmorphism / wallpaper layering when a plugin or theme enables a backdrop */
+.vs-wallpaper-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: scale(1.04);
+  filter: blur(var(--vs-wallpaper-blur, 0px));
+}
+
+.vs-wallpaper-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, var(--vs-wallpaper-dim, 0.35));
+}
+
+:root:not(.dark) .vs-wallpaper-scrim {
+  background: rgba(255, 255, 255, var(--vs-wallpaper-dim, 0.35));
+}
+
+.vs-shell-foreground {
+  position: relative;
+  z-index: 1;
+}
+
+:root.vs-has-wallpaper .vs-shell-foreground,
+:root.vs-has-wallpaper main,
+:root.vs-has-wallpaper aside,
+:root.vs-has-wallpaper nav,
+:root.vs-has-wallpaper header,
+:root.vs-has-wallpaper footer {
+  backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
+  -webkit-backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
+}
+
+/* Crisp 1px opposite-contrast frame for frameless desktop windows */
+.vs-window-frame::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vs-text-primary) 28%, transparent);
+}
+
+:root.dark .vs-window-frame::after {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vs-text-primary) 26%, transparent);
+}
+
+/* Suppress ugly native browser number spinners in favor of clean flat controls */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Focus ring accessibility */
+@layer base {
+  :focus-visible {
+    outline: 1.5px solid var(--vs-accent);
+    outline-offset: -1px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly on compact horizontal tab strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rich Markdown typography, syntax tokens, math, wikilinks & tags */
+.vs-md-highlight {
+  background-color: rgba(245, 194, 17, 0.28);
+  color: inherit;
+  padding: 0.05em 0.25em;
+  border-radius: 3px;
+}
+
+.vs-wikilink {
+  color: var(--vs-accent);
+  text-decoration: none;
+  border-bottom: 1px dashed color-mix(in srgb, var(--vs-accent) 55%, transparent);
+  padding: 0 1px;
+  cursor: pointer;
+}
+
+.vs-wikilink:hover {
+  border-bottom-style: solid;
+  background-color: var(--vs-accent-subtle);
+  border-radius: 3px;
+}
+
+.vs-md-tag {
+  display: inline-block;
+  font-size: 0.82em;
+  font-weight: 500;
+  padding: 0.05em 0.45em;
+  border-radius: 9999px;
+  background-color: var(--vs-accent-subtle);
+  color: var(--vs-accent);
+}
+
+.vs-math-inline {
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif;
+  font-style: italic;
+  padding: 0 0.2em;
+}
+
+.vs-math-display {
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif;
+  font-style: italic;
+  font-size: 1.12em;
+}
+
+.vs-math-text {
+  font-style: normal;
+  font-family: var(--vs-font-note);
+}
+
+.vs-math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.18em;
+  font-size: 0.88em;
+  line-height: 1.15;
+}
+
+.vs-math-num {
+  padding: 0 0.25em;
+  border-bottom: 1px solid currentColor;
+}
+
+.vs-math-den {
+  padding: 0 0.25em;
+}
+
+.vs-math-sqrt {
+  border-top: 1px solid currentColor;
+  padding: 0 0.15em;
+}
+
+/* Syntax Highlighting Tokens (Dark & Light readable) */
+.vs-tok-comment {
+  color: #6a9955;
+  font-style: italic;
+}
+
+.vs-tok-kw {
+  color: #c586c0;
+  font-weight: 500;
+}
+
+.vs-tok-type {
+  color: #4ec9b0;
+}
+
+.vs-tok-str {
+  color: #ce9178;
+}
+
+.vs-tok-num {
+  color: #b5cea8;
+}
+
+.vs-tok-prop {
+  color: #9cdcfe;
+}
+
+.vs-tok-tag {
+  color: #569cd6;
+}
+
+:root:not(.dark) .vs-tok-comment {
+  color: #008000;
+}
+
+:root:not(.dark) .vs-tok-kw {
+  color: #af00db;
+}
+
+:root:not(.dark) .vs-tok-type {
+  color: #267f99;
+}
+
+:root:not(.dark) .vs-tok-str {
+  color: #a31515;
+}
+
+:root:not(.dark) .vs-tok-num {
+  color: #098658;
+}
+
+:root:not(.dark) .vs-tok-prop {
+  color: #001080;
+}
+
+:root:not(.dark) .vs-tok-tag {
+  color: #800000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

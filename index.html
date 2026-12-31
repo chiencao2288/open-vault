@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VaultShell</title>
+    <meta
+      name="description"
+      content="Không gian ghi chú Markdown nhẹ, lưu trữ cục bộ, tùy biến giao diện và mở rộng qua hệ thống Plugin phân quyền."
+    />
+    <meta property="og:title" content="VaultShell" />
+    <meta
+      property="og:description"
+      content="Không gian ghi chú Markdown nhẹ, lưu trữ cục bộ, tùy biến giao diện và mở rộng qua hệ thống Plugin phân quyền."
+    />
+    <meta property="og:type" content="website" />
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          var rawCache = localStorage.getItem('vaultshell.appearance.cache.v1');
+          var cache = rawCache ? JSON.parse(rawCache) : null;
+          var mode =
+            params.get('mode') ||
+            (cache && cache.baseMode) ||
+            localStorage.getItem('vaultshell.appearance.baseMode.v2') ||
+            'dark';
+          var root = document.documentElement;
+          root.classList.toggle('dark', mode !== 'light');
+          if (cache && cache.tokens) {
+            for (var key in cache.tokens) {
+              root.style.setProperty(key, cache.tokens[key]);
+            }
+          }
+          if (cache && cache.wallpaper && cache.wallpaper.url) {
+            root.classList.add('vs-has-wallpaper');
+            root.style.setProperty('--vs-wallpaper-blur', (cache.wallpaper.blurPx || 0) + 'px');
+            root.style.setProperty('--vs-wallpaper-dim', String(cache.wallpaper.dimOpacity != null ? cache.wallpaper.dimOpacity : 0.35));
+          }
+          if (cache && cache.themeCss) {
+            var style = document.createElement('style');
+            style.id = 'vs-active-vault-theme-style';
+            style.textContent = cache.themeCss;
+            document.head.appendChild(style);
+          }
+          if (cache && Array.isArray(cache.snippets)) {
+            for (var i = 0; i < cache.snippets.length; i++) {
+              var s = cache.snippets[i];
+              if (!s || !s.id || !s.cssText) continue;
+              var el = document.createElement('style');
+              el.id = 'vs-snippet-style-' + s.id;
+              el.textContent = s.cssText;
+              document.head.appendChild(el);
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
