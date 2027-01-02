@@ -13,12 +13,8 @@
     "strict": false,
     "paths": {
       "@/*": ["./src/*"],
-      "@lib/*": ["./src/lib/*"],
-      "@stores/*": ["./src/stores/*"],
-      "@composables/*": ["./src/composables/*"],
-      "@components/*": ["./src/components/*"],
-      "@ui/*": ["./src/components/ui/*"],
-      "@types/*": ["./src/types/*"]
+      "@core/*": ["./src/core/*"],
+      "@builtins/*": ["./src/builtins/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true

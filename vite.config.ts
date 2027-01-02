@@ -8,16 +8,16 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
-      '@lib': path.resolve(import.meta.dirname, 'src/lib'),
-      '@stores': path.resolve(import.meta.dirname, 'src/stores'),
-      '@composables': path.resolve(import.meta.dirname, 'src/composables'),
-      '@components': path.resolve(import.meta.dirname, 'src/components'),
-      '@ui': path.resolve(import.meta.dirname, 'src/components/ui'),
-      '@types': path.resolve(import.meta.dirname, 'src/types'),
+      '@core': path.resolve(import.meta.dirname, 'src/core'),
+      '@builtins': path.resolve(import.meta.dirname, 'src/builtins'),
     },
   },
   optimizeDeps: {
-    include: ['vue', 'pinia', 'lucide-vue-next'],
+    include: ['vue', 'pinia'],
+  },
+  build: {
+    target: 'es2022',
+    cssMinify: true,
   },
   server: {
     hmr: process.env.DISABLE_HMR !== 'true',

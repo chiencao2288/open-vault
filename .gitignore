@@ -7,5 +7,6 @@ coverage/
 .env*
 !.env.example
 .vaultshell/
+.dev-screenshots/
 src-tauri/target/
 src-tauri/gen/schemas/

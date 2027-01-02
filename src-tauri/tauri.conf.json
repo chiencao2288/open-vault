@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "VaultShell",
+  "productName": "Open Vault",
   "version": "0.1.0",
   "identifier": "com.vaultshell.app",
   "build": {
@@ -12,18 +12,20 @@
   "app": {
     "windows": [
       {
-        "title": "VaultShell",
-        "width": 760,
-        "height": 400,
-        "minWidth": 640,
-        "minHeight": 360,
-        "resizable": false,
+        "label": "main",
+        "title": "Open Vault",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 780,
+        "minHeight": 540,
+        "resizable": true,
         "center": true,
         "decorations": false
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' blob: data: asset: http://asset.localhost https://asset.localhost https:; media-src 'self' blob: data: asset: http://asset.localhost https://asset.localhost; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' blob: data: asset: http://asset.localhost https://asset.localhost https:; media-src 'self' blob: data: asset: http://asset.localhost https://asset.localhost; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost ws://localhost:3000 http://localhost:3000; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
     }
   },
   "bundle": {

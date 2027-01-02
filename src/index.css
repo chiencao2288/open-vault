@@ -1,8 +1,13 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: var(--vs-font-ui);
+  --font-mono: var(--vs-font-mono);
+}
+
 :root {
-  /* Core VaultShell semantic tokens — 100% overridable via Theme Engine & Custom CSS */
+  /* Core Open Vault semantic tokens — overridable cleanly via Theme Engine & Snippets */
   --vs-bg-app: #1f1f1f;
   --vs-bg-sidebar: #181818;
   --vs-bg-ribbon: #181818;
@@ -15,22 +20,34 @@
   --vs-border-strong: #3c3c3c;
 
   --vs-text-primary: #d4d4d4;
-  --vs-text-secondary: #9d9d9d;
-  --vs-text-muted: #6e6e6e;
+  --vs-text-secondary: #a1a1aa;
+  --vs-text-muted: #93939d;
 
   --vs-accent: #0078d4;
-  --vs-accent-hover: #1a86d8;
+  --vs-accent-hover: #106ebe;
   --vs-accent-fg: #ffffff;
-  --vs-accent-subtle: rgba(0, 120, 212, 0.14);
+  --vs-accent-subtle: rgba(0, 120, 212, 0.16);
+  /* Dynamic WCAG AA >= 5.5:1 accent text & focus ring that inherit custom themes */
+  --vs-accent-text: color-mix(in srgb, var(--vs-accent) 65%, #ffffff);
+  --vs-focus-ring: color-mix(in srgb, var(--vs-accent) 68%, #ffffff);
 
-  --vs-success: #2ea043;
-  --vs-warning: #d29922;
-  --vs-danger: #e5534b;
+  --vs-success: #3fb950;
+  --vs-success-subtle: rgba(63, 185, 80, 0.16);
+  --vs-warning: #e3b341;
+  --vs-warning-subtle: rgba(227, 179, 65, 0.16);
+  --vs-danger: #ff6b63;
+  --vs-danger-subtle: rgba(255, 107, 99, 0.16);
+  --vs-danger-solid: #c9342c;
+  --vs-danger-solid-hover: #b62d26;
+  --vs-backdrop: rgba(0, 0, 0, 0.6);
 
-  --vs-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --vs-font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --vs-font-note: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --vs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --vs-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --vs-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+
+  --vs-font-display: 'Inter', 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-font-ui: 'Inter', 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-font-note: 'Inter', 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --vs-font-mono: 'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --vs-font-size-ui: 13px;
   --vs-font-size-note: 15px;
@@ -38,26 +55,46 @@
   --vs-radius-sm: 4px;
   --vs-radius-md: 6px;
   --vs-sidebar-width: 252px;
+  --vs-glass-blur: 14px;
+  --vs-glass-opacity: 0.78;
 }
 
 :root:not(.dark) {
   --vs-bg-app: #ffffff;
-  --vs-bg-sidebar: #f8f8f8;
-  --vs-bg-ribbon: #f3f3f3;
-  --vs-bg-surface: #f3f3f3;
+  --vs-bg-sidebar: #f6f7f9;
+  --vs-bg-ribbon: #f1f3f5;
+  --vs-bg-surface: #f3f4f6;
   --vs-bg-elevated: #ffffff;
-  --vs-bg-hover: #e8e8e8;
-  --vs-bg-active: #e4e6f1;
+  --vs-bg-hover: #e6e8ec;
+  --vs-bg-active: #dfe6f4;
   --vs-bg-input: #ffffff;
-  --vs-border: #e5e5e5;
-  --vs-border-strong: #cccccc;
-  --vs-text-primary: #1e1e1e;
-  --vs-text-secondary: #616161;
-  --vs-text-muted: #8a8a8a;
+  --vs-border: #e2e5ea;
+  --vs-border-strong: #c5cbd4;
+
+  /* WCAG AA >= 4.5:1 contrast on light surfaces */
+  --vs-text-primary: #1a1c1f;
+  --vs-text-secondary: #474c54;
+  --vs-text-muted: #59606b;
+
   --vs-accent: #005fb8;
   --vs-accent-hover: #004e98;
   --vs-accent-fg: #ffffff;
   --vs-accent-subtle: rgba(0, 95, 184, 0.11);
+  --vs-accent-text: var(--vs-accent);
+  --vs-focus-ring: var(--vs-accent);
+
+  --vs-success: #157331;
+  --vs-success-subtle: rgba(21, 115, 49, 0.11);
+  --vs-warning: #8a5a00;
+  --vs-warning-subtle: rgba(138, 90, 0, 0.12);
+  --vs-danger: #c41d29;
+  --vs-danger-subtle: rgba(196, 29, 41, 0.1);
+  --vs-danger-solid: #c41d29;
+  --vs-danger-solid-hover: #a91822;
+  --vs-backdrop: rgba(15, 23, 42, 0.38);
+
+  --vs-scrollbar-thumb: rgba(15, 23, 42, 0.18);
+  --vs-scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
 }
 
 * {
@@ -94,10 +131,15 @@ code {
   -webkit-user-select: text;
 }
 
-/* Clean minimal VS Code-style scrollbars */
+/* Clean minimal scrollbars (Dark & Light contrast-tuned) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vs-scrollbar-thumb) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
@@ -105,12 +147,20 @@ code {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--vs-border-strong);
-  border-radius: 4px;
+  background: var(--vs-scrollbar-thumb);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--vs-text-muted);
+  background: var(--vs-scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 :root {
@@ -121,7 +171,7 @@ code {
   color-scheme: dark;
 }
 
-/* Glassmorphism / wallpaper layering when a plugin or theme enables a backdrop */
+/* Wallpaper & non-nested glassmorphism surface layers */
 .vs-wallpaper-backdrop {
   position: fixed;
   inset: 0;
@@ -151,12 +201,33 @@ code {
   z-index: 1;
 }
 
-:root.vs-has-wallpaper .vs-shell-foreground,
-:root.vs-has-wallpaper main,
-:root.vs-has-wallpaper aside,
-:root.vs-has-wallpaper nav,
-:root.vs-has-wallpaper header,
-:root.vs-has-wallpaper footer {
+/* Apply backdrop-filter only to distinct glass leaf surfaces (never nested) */
+:root.vs-has-wallpaper .vs-glass-surface {
+  background-color: color-mix(
+    in srgb,
+    var(--vs-bg-app) calc(var(--vs-glass-opacity, 0.78) * 100%),
+    transparent
+  );
+  backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
+  -webkit-backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
+}
+
+:root.vs-has-wallpaper .vs-glass-sidebar {
+  background-color: color-mix(
+    in srgb,
+    var(--vs-bg-sidebar) calc(var(--vs-glass-opacity, 0.78) * 100%),
+    transparent
+  );
+  backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
+  -webkit-backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
+}
+
+:root.vs-has-wallpaper .vs-glass-ribbon {
+  background-color: color-mix(
+    in srgb,
+    var(--vs-bg-ribbon) calc(var(--vs-glass-opacity, 0.78) * 100%),
+    transparent
+  );
   backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
   -webkit-backdrop-filter: blur(var(--vs-glass-blur, 14px)) saturate(1.18);
 }
@@ -168,16 +239,10 @@ code {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vs-text-primary) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vs-text-primary) 24%, transparent);
 }
 
-:root.dark .vs-window-frame::after {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vs-text-primary) 26%, transparent);
-}
-
-/* Suppress ugly native browser number spinners in favor of clean flat controls */
+/* Suppress native number spinners */
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -189,19 +254,30 @@ input[type='number'] {
   appearance: textfield;
 }
 
-/* Focus ring accessibility */
+/* Focus ring accessibility — crisp, high-contrast in both Dark and Light */
 @layer base {
   :focus-visible {
-    outline: 1.5px solid var(--vs-accent);
+    outline: 2px solid var(--vs-focus-ring);
     outline-offset: -1px;
   }
+}
+
+/* Smooth micro-interactions for floating toasts & popovers */
+.vs-toast-enter-active,
+.vs-toast-leave-active {
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vs-toast-enter-from,
+.vs-toast-leave-to {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbars cleanly on compact horizontal tab strips */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -211,7 +287,20 @@ input[type='number'] {
   display: none;
 }
 
-/* Rich Markdown typography, syntax tokens, math, wikilinks & tags */
+/* Mobile & touch ergonomics */
+@media (max-width: 767px) {
+  :root {
+    --vs-font-size-ui: 14px;
+  }
+
+  button,
+  [role='button'],
+  [role='tab'] {
+    touch-action: manipulation;
+  }
+}
+
+/* Rich Markdown typography, callouts, syntax tokens, math, wikilinks & tags */
 .vs-md-highlight {
   background-color: rgba(245, 194, 17, 0.28);
   color: inherit;
@@ -219,10 +308,14 @@ input[type='number'] {
   border-radius: 3px;
 }
 
+:root:not(.dark) .vs-md-highlight {
+  background-color: rgba(250, 204, 21, 0.38);
+}
+
 .vs-wikilink {
-  color: var(--vs-accent);
+  color: var(--vs-accent-text);
   text-decoration: none;
-  border-bottom: 1px dashed color-mix(in srgb, var(--vs-accent) 55%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--vs-accent-text) 55%, transparent);
   padding: 0 1px;
   cursor: pointer;
 }
@@ -240,7 +333,15 @@ input[type='number'] {
   padding: 0.05em 0.45em;
   border-radius: 9999px;
   background-color: var(--vs-accent-subtle);
-  color: var(--vs-accent);
+  color: var(--vs-accent-text);
+}
+
+.vs-callout {
+  border-left: 3px solid var(--vs-accent);
+  background-color: color-mix(in srgb, var(--vs-accent) 9%, var(--vs-bg-surface));
+  color: var(--vs-text-primary);
+  padding: 0.75rem 1rem;
+  border-radius: var(--vs-radius-sm);
 }
 
 .vs-math-inline {
@@ -284,9 +385,9 @@ input[type='number'] {
   padding: 0 0.15em;
 }
 
-/* Syntax Highlighting Tokens (Dark & Light readable) */
+/* Syntax Highlighting Tokens (Dark & Light WCAG-friendly contrast) */
 .vs-tok-comment {
-  color: #6a9955;
+  color: #7ca668;
   font-style: italic;
 }
 
@@ -316,31 +417,31 @@ input[type='number'] {
 }
 
 :root:not(.dark) .vs-tok-comment {
-  color: #008000;
+  color: #116329;
 }
 
 :root:not(.dark) .vs-tok-kw {
-  color: #af00db;
+  color: #8250df;
 }
 
 :root:not(.dark) .vs-tok-type {
-  color: #267f99;
+  color: #0550ae;
 }
 
 :root:not(.dark) .vs-tok-str {
-  color: #a31515;
+  color: #a40e26;
 }
 
 :root:not(.dark) .vs-tok-num {
-  color: #098658;
+  color: #0550ae;
 }
 
 :root:not(.dark) .vs-tok-prop {
-  color: #001080;
+  color: #0a3069;
 }
 
 :root:not(.dark) .vs-tok-tag {
-  color: #800000;
+  color: #116329;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -348,6 +449,8 @@ input[type='number'] {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

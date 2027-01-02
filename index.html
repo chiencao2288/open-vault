@@ -2,46 +2,52 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VaultShell</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Open Vault</title>
     <meta
       name="description"
-      content="Không gian ghi chú Markdown nhẹ, lưu trữ cục bộ, tùy biến giao diện và mở rộng qua hệ thống Plugin phân quyền."
+      content="Không gian làm việc cục bộ kiến trúc Micro-Kernel — lưu trữ trực tiếp trên thiết bị, tùy biến giao diện và mở rộng qua hệ thống Plugin bảo mật."
     />
-    <meta property="og:title" content="VaultShell" />
+    <meta property="og:title" content="Open Vault" />
     <meta
       property="og:description"
-      content="Không gian ghi chú Markdown nhẹ, lưu trữ cục bộ, tùy biến giao diện và mở rộng qua hệ thống Plugin phân quyền."
+      content="Không gian làm việc cục bộ kiến trúc Micro-Kernel — lưu trữ trực tiếp trên thiết bị, tùy biến giao diện và mở rộng qua hệ thống Plugin bảo mật."
     />
     <meta property="og:type" content="website" />
     <script>
       (function () {
         try {
-          var params = new URLSearchParams(location.search);
-          var rawCache = localStorage.getItem('vaultshell.appearance.cache.v1');
+          var rawCache = localStorage.getItem('openvault.appearance.cache.v2') || localStorage.getItem('vaultshell.appearance.cache.v1');
           var cache = rawCache ? JSON.parse(rawCache) : null;
-          var mode =
-            params.get('mode') ||
-            (cache && cache.baseMode) ||
+          var prefMode =
+            (cache && cache.modePreference) ||
+            localStorage.getItem('openvault.appearance.baseMode.v3') ||
             localStorage.getItem('vaultshell.appearance.baseMode.v2') ||
             'dark';
-          var root = document.documentElement;
-          root.classList.toggle('dark', mode !== 'light');
-          if (cache && cache.tokens) {
-            for (var key in cache.tokens) {
-              root.style.setProperty(key, cache.tokens[key]);
-            }
+          var effectiveMode = prefMode;
+          if (prefMode === 'auto') {
+            effectiveMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           }
-          if (cache && cache.wallpaper && cache.wallpaper.url) {
-            root.classList.add('vs-has-wallpaper');
-            root.style.setProperty('--vs-wallpaper-blur', (cache.wallpaper.blurPx || 0) + 'px');
-            root.style.setProperty('--vs-wallpaper-dim', String(cache.wallpaper.dimOpacity != null ? cache.wallpaper.dimOpacity : 0.35));
+          var root = document.documentElement;
+          root.classList.toggle('dark', effectiveMode !== 'light');
+
+          if (cache && cache.baseTokensCss) {
+            var baseStyle = document.createElement('style');
+            baseStyle.id = 'vs-base-tokens';
+            baseStyle.textContent = cache.baseTokensCss;
+            document.head.appendChild(baseStyle);
           }
           if (cache && cache.themeCss) {
-            var style = document.createElement('style');
-            style.id = 'vs-active-vault-theme-style';
-            style.textContent = cache.themeCss;
-            document.head.appendChild(style);
+            var themeStyle = document.createElement('style');
+            themeStyle.id = 'vs-active-vault-theme-style';
+            themeStyle.textContent = cache.themeCss;
+            document.head.appendChild(themeStyle);
+          }
+          if (cache && cache.pluginTokensCss) {
+            var pluginStyle = document.createElement('style');
+            pluginStyle.id = 'vs-plugin-tokens';
+            pluginStyle.textContent = cache.pluginTokensCss;
+            document.head.appendChild(pluginStyle);
           }
           if (cache && Array.isArray(cache.snippets)) {
             for (var i = 0; i < cache.snippets.length; i++) {
@@ -53,13 +59,18 @@
               document.head.appendChild(el);
             }
           }
+          if (cache && cache.wallpaper && cache.wallpaper.url) {
+            root.classList.add('vs-has-wallpaper');
+            root.style.setProperty('--vs-wallpaper-blur', (cache.wallpaper.blurPx || 0) + 'px');
+            root.style.setProperty('--vs-wallpaper-dim', String(cache.wallpaper.dimOpacity != null ? cache.wallpaper.dimOpacity : 0.35));
+          }
         } catch (e) {}
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>

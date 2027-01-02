@@ -1,8 +1,8 @@
 [package]
 name = "vaultshell"
 version = "0.1.0"
-description = "Lightweight Obsidian micro-kernel shell built with Tauri v2"
-authors = ["You"]
+description = "Open Vault — Lightweight local-first knowledge micro-kernel built with Tauri v2"
+authors = ["Open Vault Contributors"]
 edition = "2021"
 
 [lib]
@@ -13,12 +13,35 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["unstable"] }
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-notification = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+tokio = { version = "1", features = ["net"] }
 futures-util = "0.3"
 base64 = "0.22"
+aes-gcm = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+zeroize = "1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+notify = "6"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+cairo-rs = { version = "0.22", features = ["png"] }
+webkit2gtk = { version = "3.1", features = ["v2_34"] }
+
+[features]
+# Embeds `frontendDist` (`../dist`) inside the binary for standalone production builds.
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
