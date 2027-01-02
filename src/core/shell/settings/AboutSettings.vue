@@ -4,7 +4,6 @@ import {
   Cpu,
   ExternalLink,
   KeyRound,
-  Layers,
   Plug,
   Shield,
 } from 'lucide-vue-next';
@@ -36,11 +35,11 @@ const platformLabel = computed(() => {
     <div
       class="p-5 rounded-[var(--vs-radius-md)] border border-[var(--vs-border)] bg-[var(--vs-bg-surface)] flex items-center gap-4"
     >
-      <div
-        class="w-12 h-12 rounded-[var(--vs-radius-md)] flex items-center justify-center bg-[var(--vs-accent-subtle)] text-[var(--vs-accent-text,var(--vs-accent))] border border-[var(--vs-border)] shrink-0"
-      >
-        <Layers :size="24" />
-      </div>
+      <img
+        src="/icon.png"
+        alt="Open Vault"
+        class="w-12 h-12 shrink-0 select-none pointer-events-none drop-shadow-sm"
+      />
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h3 class="text-[17px] font-semibold tracking-tight text-[var(--vs-text-primary)]">

@@ -1,9 +1,9 @@
 //! Local device wrapping key management for Automatic Device Mode.
 //!
 //! Stores a random 256-bit wrapping key in a separate user-private data directory
-//! (`~/.local/share/open-vault/.device.key` on Linux, `0600` file permissions and `0700`
+//! (`~/.local/share/openvault/.device.key` on Linux, `0600` file permissions and `0700`
 //! directory permissions on Unix), kept physically separated from `keystore.vault`
-//! (`~/.config/open-vault/keystore.vault`).
+//! (`~/.config/openvault/keystore.vault`).
 
 use base64::Engine;
 use rand::rngs::OsRng;
@@ -32,7 +32,8 @@ impl DeviceKey {
 /// Resolves the OS-appropriate path for the local `.device.key` file.
 ///
 /// Stored in a separate user-private directory from `keystore.vault` so backing up
-/// the config file alone does not expose the device wrapping key.
+/// the config file alone does not expose the device wrapping key. Automatically
+/// migrates legacy `open-vault/` data directories to `openvault/` when present.
 ///
 /// # Arguments
 /// None.
@@ -46,42 +47,65 @@ pub fn device_key_path() -> PathBuf {
         }
     }
 
+    let resolve_in = |base: PathBuf, new_dir_name: &str, legacy_dir_name: &str| -> PathBuf {
+        let target_dir = base.join(new_dir_name);
+        let legacy_dir = base.join(legacy_dir_name);
+        if !target_dir.exists() {
+            if let Ok(meta) = fs::symlink_metadata(&legacy_dir) {
+                if meta.file_type().is_dir() && !meta.file_type().is_symlink() {
+                    let _ = fs::rename(&legacy_dir, &target_dir);
+                }
+            }
+        }
+        let target_file = target_dir.join(".device.key");
+        let legacy_file = legacy_dir.join(".device.key");
+        if !target_file.exists() {
+            if let Ok(meta) = fs::symlink_metadata(&legacy_file) {
+                if meta.file_type().is_file() && !meta.file_type().is_symlink() {
+                    let _ = fs::create_dir_all(&target_dir);
+                    let _ = fs::rename(&legacy_file, &target_file);
+                }
+            }
+        }
+        target_file
+    };
+
     #[cfg(target_os = "windows")]
     {
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            return PathBuf::from(local).join("open-vault").join(".device.key");
+            return resolve_in(PathBuf::from(local), "openvault", "open-vault");
         }
     }
 
     #[cfg(target_os = "macos")]
     {
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home)
-                .join("Library")
-                .join("Application Support")
-                .join("open-vault-device")
-                .join(".device.key");
+            return resolve_in(
+                PathBuf::from(home)
+                    .join("Library")
+                    .join("Application Support"),
+                "openvault-device",
+                "open-vault-device",
+            );
         }
     }
 
     if let Ok(xdg_data) = std::env::var("XDG_DATA_HOME") {
         if !xdg_data.trim().is_empty() {
-            return PathBuf::from(xdg_data)
-                .join("open-vault")
-                .join(".device.key");
+            return resolve_in(PathBuf::from(xdg_data), "openvault", "open-vault");
         }
     }
 
     if let Ok(home) = std::env::var("HOME") {
-        return PathBuf::from(home)
-            .join(".local")
-            .join("share")
-            .join("open-vault")
-            .join(".device.key");
+        return resolve_in(
+            PathBuf::from(home).join(".local").join("share"),
+            "openvault",
+            "open-vault",
+        );
     }
 
     std::env::temp_dir()
-        .join("open-vault-device")
+        .join("openvault-device")
         .join(".device.key")
 }
 

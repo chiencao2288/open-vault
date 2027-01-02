@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { ChevronLeft, ChevronRight, Copy, Layers, Minus, Square, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, Copy, Minus, Square, X } from 'lucide-vue-next';
 import { usePlatformCapabilities } from '../platform/capabilities';
 import {
   closeWindow,
@@ -644,7 +644,12 @@ onBeforeUnmount(() => {
       class="flex-1 min-w-0 h-full flex items-center gap-2 px-3 cursor-default"
       @mousedown="handleDragMouseDown"
     >
-      <Layers :size="14" class="text-[var(--vs-accent-text,var(--vs-accent))] shrink-0 pointer-events-none" />
+      <img
+        src="/icon.png"
+        alt=""
+        aria-hidden="true"
+        class="w-[18px] h-[18px] shrink-0 select-none pointer-events-none"
+      />
       <span
         class="text-[12px] font-semibold tracking-tight text-[var(--vs-text-primary)] pointer-events-none"
       >

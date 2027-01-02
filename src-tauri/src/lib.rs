@@ -120,6 +120,27 @@ pub fn run_with_options(force_enable_dev: bool) {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .setup(move |app| {
+            #[cfg(mobile)]
+            {
+                if let Ok(cfg_dir) = app.path().app_config_dir() {
+                    let ov_cfg = cfg_dir.join("openvault");
+                    let _ = std::fs::create_dir_all(&ov_cfg);
+                    if std::env::var_os("OPEN_VAULT_KEYSTORE_DIR").is_none() {
+                        std::env::set_var("OPEN_VAULT_KEYSTORE_DIR", &ov_cfg);
+                    }
+                    if std::env::var_os("VAULTSHELL_DEV_CONFIG_DIR").is_none() {
+                        std::env::set_var("VAULTSHELL_DEV_CONFIG_DIR", &ov_cfg);
+                    }
+                }
+                if let Ok(data_dir) = app.path().app_data_dir() {
+                    let ov_data = data_dir.join("openvault");
+                    let _ = std::fs::create_dir_all(&ov_data);
+                    if std::env::var_os("OPEN_VAULT_DEVICE_KEY_PATH").is_none() {
+                        std::env::set_var("OPEN_VAULT_DEVICE_KEY_PATH", ov_data.join(".device.key"));
+                    }
+                }
+            }
+
             #[cfg(target_os = "linux")]
             tune_main_webview_memory(app.handle());
 

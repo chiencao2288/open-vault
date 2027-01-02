@@ -21,7 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const screenshotDir = process.env.VAULTSHELL_SCREENSHOT_DIR || path.join(repoRoot, '.dev-screenshots');
 const xdgConfig = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
-const primaryConfigPath = path.join(xdgConfig, 'open-vault', 'dev-server.json');
+const primaryConfigPath = path.join(xdgConfig, 'openvault', 'dev-server.json');
 const fallbackConfigPath = path.join(screenshotDir, 'dev-server.json');
 
 function parseArgs(argv) {

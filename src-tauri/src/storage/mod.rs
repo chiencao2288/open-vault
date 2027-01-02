@@ -22,6 +22,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
 use watcher::{start_vault_watcher, VaultWatcherHandle};
 
@@ -402,20 +403,43 @@ pub async fn pick_vault_folder(
     app: AppHandle,
     state: State<'_, AuthorizedVaults>,
 ) -> Result<Option<String>, String> {
-    let app_for_dialog = app.clone();
-    let picked = tauri::async_runtime::spawn_blocking(move || {
-        app_for_dialog.dialog().file().blocking_pick_folder()
-    })
-    .await
-    .map_err(|e| format!("Folder picker task failed: {e}"))?;
+    #[cfg(desktop)]
+    {
+        let app_for_dialog = app.clone();
+        let picked = tauri::async_runtime::spawn_blocking(move || {
+            app_for_dialog.dialog().file().blocking_pick_folder()
+        })
+        .await
+        .map_err(|e| format!("Folder picker task failed: {e}"))?;
 
-    match picked {
-        Some(path) => {
-            let raw = path.to_string();
-            let canonical = state.authorize(&app, &raw)?;
-            Ok(Some(canonical.to_string_lossy().to_string()))
+        match picked {
+            Some(path) => {
+                let raw = path.to_string();
+                let canonical = state.authorize(&app, &raw)?;
+                Ok(Some(canonical.to_string_lossy().to_string()))
+            }
+            None => Ok(None),
         }
-        None => Ok(None),
+    }
+
+    #[cfg(not(desktop))]
+    {
+        use tauri::Manager;
+
+        let base_dir = app
+            .path()
+            .app_data_dir()
+            .map_err(|e| format!("Failed resolving mobile app data directory: {e}"))?;
+        let vaults_dir = base_dir.join("vaults");
+        let vaults_for_io = vaults_dir.clone();
+        tauri::async_runtime::spawn_blocking(move || fs::create_dir_all(&vaults_for_io))
+            .await
+            .map_err(|e| format!("Failed preparing mobile vault directory: {e}"))?
+            .map_err(|e| format!("Failed creating mobile vault directory: {e}"))?;
+
+        let raw = vaults_dir.to_string_lossy().to_string();
+        let canonical = state.authorize(&app, &raw)?;
+        Ok(Some(canonical.to_string_lossy().to_string()))
     }
 }
 

@@ -5,7 +5,6 @@ import {
   FolderOpen,
   FolderPlus,
   FolderUp,
-  Layers,
   Settings,
   Trash2,
   X,
@@ -177,11 +176,11 @@ function handleReopen(entry: RecentVaultEntry): void {
           :class="props.modal ? 'max-w-[460px]' : 'max-w-[520px]'"
         >
           <div class="flex items-center gap-3.5 pr-8">
-            <div
-              class="w-12 h-12 rounded-xl flex items-center justify-center bg-[var(--vs-accent-subtle)] text-[var(--vs-accent-text,var(--vs-accent))] border border-[var(--vs-border-strong)] shrink-0 shadow-sm"
-            >
-              <Layers :size="24" />
-            </div>
+            <img
+              src="/icon.png"
+              alt="Open Vault"
+              class="w-12 h-12 shrink-0 select-none pointer-events-none drop-shadow-sm"
+            />
             <div class="min-w-0">
               <h1 class="text-[21px] font-semibold tracking-tight text-[var(--vs-text-primary)] truncate">
                 {{ props.modal ? i18n.t('launcher.switcherTitle') : 'Open Vault' }}

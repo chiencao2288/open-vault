@@ -1,7 +1,7 @@
 //! Application-level Encrypted Keystore (`keystore.vault`) with per-plugin AEAD isolation.
 //!
 //! Secrets are stored outside any note Vault inside the OS user configuration directory
-//! (`~/.config/open-vault/keystore.vault`, `0600` permissions on Unix).
+//! (`~/.config/openvault/keystore.vault`, `0600` permissions on Unix).
 //!
 //! Supports two transparent wrapping modes:
 //! - **Automatic Device Mode (default)**: Auto-unlocks on startup using a `0600` local device
@@ -81,7 +81,8 @@ impl Default for KeystoreState {
 /// Resolves the OS user configuration directory for Open Vault's `keystore.vault`.
 ///
 /// Always located outside any note Vault so synced note repositories never contain
-/// encrypted credentials.
+/// encrypted credentials. Automatically migrates legacy `open-vault/` directories
+/// to `openvault/` when present.
 ///
 /// # Arguments
 /// None.
@@ -95,41 +96,59 @@ pub fn keystore_file_path() -> PathBuf {
         }
     }
 
+    let resolve_in = |base: PathBuf| -> PathBuf {
+        let target_dir = base.join("openvault");
+        let legacy_dir = base.join("open-vault");
+        if !target_dir.exists() {
+            if let Ok(meta) = fs::symlink_metadata(&legacy_dir) {
+                if meta.file_type().is_dir() && !meta.file_type().is_symlink() {
+                    let _ = fs::rename(&legacy_dir, &target_dir);
+                }
+            }
+        }
+        let target_file = target_dir.join("keystore.vault");
+        let legacy_file = legacy_dir.join("keystore.vault");
+        if !target_file.exists() {
+            if let Ok(meta) = fs::symlink_metadata(&legacy_file) {
+                if meta.file_type().is_file() && !meta.file_type().is_symlink() {
+                    let _ = fs::create_dir_all(&target_dir);
+                    let _ = fs::rename(&legacy_file, &target_file);
+                }
+            }
+        }
+        target_file
+    };
+
     #[cfg(target_os = "windows")]
     {
         if let Ok(appdata) = std::env::var("APPDATA") {
-            return PathBuf::from(appdata)
-                .join("open-vault")
-                .join("keystore.vault");
+            return resolve_in(PathBuf::from(appdata));
         }
     }
 
     #[cfg(target_os = "macos")]
     {
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home)
-                .join("Library")
-                .join("Application Support")
-                .join("open-vault")
-                .join("keystore.vault");
+            return resolve_in(
+                PathBuf::from(home)
+                    .join("Library")
+                    .join("Application Support"),
+            );
         }
     }
 
     if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
         if !xdg.trim().is_empty() {
-            return PathBuf::from(xdg).join("open-vault").join("keystore.vault");
+            return resolve_in(PathBuf::from(xdg));
         }
     }
 
     if let Ok(home) = std::env::var("HOME") {
-        return PathBuf::from(home)
-            .join(".config")
-            .join("open-vault")
-            .join("keystore.vault");
+        return resolve_in(PathBuf::from(home).join(".config"));
     }
 
     std::env::temp_dir()
-        .join("open-vault-config")
+        .join("openvault-config")
         .join("keystore.vault")
 }
 

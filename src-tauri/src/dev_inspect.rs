@@ -2,13 +2,13 @@
 //!
 //! Security model:
 //! - **Disabled by default** in user installations (`persisted_enabled = false`), persisted only
-//!   in the OS user config directory (`~/.config/open-vault/dev-settings.json`, never inside
-//!   untrusted `.vaultshell/config.json` files inside a Vault).
+//!   in the OS user config directory (`~/.config/openvault/dev-settings.json`, never inside
+//!   untrusted `.openvault/` files inside a Vault).
 //! - Can be toggled ON/OFF live at runtime in **Settings → Developer** (immediately opening or
 //!   closing the `127.0.0.1` TCP listener) or enabled for the current session via `--dev`.
 //! - Binds strictly to `127.0.0.1`, rejects any HTTP request carrying a browser `Origin` header
 //!   or non-loopback `Host` header, and requires a per-session 128-bit random token written with
-//!   `0600` permissions to `~/.config/open-vault/dev-server.json`.
+//!   `0600` permissions to `~/.config/openvault/dev-server.json`.
 
 use rand::rngs::OsRng;
 use rand::RngCore;
@@ -162,6 +162,22 @@ fn now_ms() -> u128 {
 /// Resolves the OS user configuration directory storing Open Vault developer bridge files.
 ///
 /// # Arguments
+/// Migrates a legacy OS app directory (`open-vault`) to the new hyphenless path (`openvault`)
+/// when the legacy directory exists as a real (non-symlink) directory and the target does not.
+fn migrate_legacy_os_dir(legacy: &Path, target: &Path) {
+    if target.exists() {
+        return;
+    }
+    if let Ok(meta) = fs::symlink_metadata(legacy) {
+        if meta.file_type().is_dir() && !meta.file_type().is_symlink() {
+            let _ = fs::rename(legacy, target);
+        }
+    }
+}
+
+/// Resolves the OS user configuration directory for Open Vault (`~/.config/openvault` on Linux).
+///
+/// # Arguments
 /// None.
 ///
 /// # Returns
@@ -175,27 +191,38 @@ pub fn app_dev_config_dir() -> PathBuf {
     #[cfg(target_os = "windows")]
     {
         if let Ok(appdata) = std::env::var("APPDATA") {
-            return PathBuf::from(appdata).join("open-vault");
+            let base = PathBuf::from(appdata);
+            let target = base.join("openvault");
+            migrate_legacy_os_dir(&base.join("open-vault"), &target);
+            return target;
         }
     }
     #[cfg(target_os = "macos")]
     {
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home)
+            let base = PathBuf::from(home)
                 .join("Library")
-                .join("Application Support")
-                .join("open-vault");
+                .join("Application Support");
+            let target = base.join("openvault");
+            migrate_legacy_os_dir(&base.join("open-vault"), &target);
+            return target;
         }
     }
     if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
         if !xdg.trim().is_empty() {
-            return PathBuf::from(xdg).join("open-vault");
+            let base = PathBuf::from(xdg);
+            let target = base.join("openvault");
+            migrate_legacy_os_dir(&base.join("open-vault"), &target);
+            return target;
         }
     }
     if let Ok(home) = std::env::var("HOME") {
-        return PathBuf::from(home).join(".config").join("open-vault");
+        let base = PathBuf::from(home).join(".config");
+        let target = base.join("openvault");
+        migrate_legacy_os_dir(&base.join("open-vault"), &target);
+        return target;
     }
-    std::env::temp_dir().join("open-vault-dev")
+    std::env::temp_dir().join("openvault-dev")
 }
 
 /// Returns the absolute path to `dev-settings.json`.
@@ -251,7 +278,10 @@ pub fn screenshot_dir() -> Result<PathBuf, String> {
         #[cfg(target_os = "windows")]
         {
             if let Ok(local) = std::env::var("LOCALAPPDATA") {
-                PathBuf::from(local).join("open-vault").join("screenshots")
+                let base = PathBuf::from(local);
+                let app_dir = base.join("openvault");
+                migrate_legacy_os_dir(&base.join("open-vault"), &app_dir);
+                app_dir.join("screenshots")
             } else {
                 app_dev_config_dir().join("screenshots")
             }
@@ -260,24 +290,23 @@ pub fn screenshot_dir() -> Result<PathBuf, String> {
         {
             if let Ok(xdg_data) = std::env::var("XDG_DATA_HOME") {
                 if !xdg_data.trim().is_empty() {
-                    PathBuf::from(xdg_data)
-                        .join("open-vault")
-                        .join("screenshots")
+                    let base = PathBuf::from(xdg_data);
+                    let app_dir = base.join("openvault");
+                    migrate_legacy_os_dir(&base.join("open-vault"), &app_dir);
+                    app_dir.join("screenshots")
                 } else if let Ok(home) = std::env::var("HOME") {
-                    PathBuf::from(home)
-                        .join(".local")
-                        .join("share")
-                        .join("open-vault")
-                        .join("screenshots")
+                    let base = PathBuf::from(home).join(".local").join("share");
+                    let app_dir = base.join("openvault");
+                    migrate_legacy_os_dir(&base.join("open-vault"), &app_dir);
+                    app_dir.join("screenshots")
                 } else {
                     app_dev_config_dir().join("screenshots")
                 }
             } else if let Ok(home) = std::env::var("HOME") {
-                PathBuf::from(home)
-                    .join(".local")
-                    .join("share")
-                    .join("open-vault")
-                    .join("screenshots")
+                let base = PathBuf::from(home).join(".local").join("share");
+                let app_dir = base.join("openvault");
+                migrate_legacy_os_dir(&base.join("open-vault"), &app_dir);
+                app_dir.join("screenshots")
             } else {
                 app_dev_config_dir().join("screenshots")
             }

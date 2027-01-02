@@ -23,7 +23,7 @@ Theo mặc định, chế độ này **TẮT** để đảm bảo an toàn tối
 ## 2. Cơ chế Bảo mật
 
 - **Chỉ lắng nghe nội bộ (`127.0.0.1`):** Mặc định lắng nghe trên `127.0.0.1:3031` (tự chuyển cổng trống nếu bận, hoặc tùy chỉnh qua `VAULTSHELL_DEV_PORT`).
-- **Tách khỏi dữ liệu Vault:** Trạng thái bật/tắt được lưu ở thư mục cấu hình của hệ điều hành (`~/.config/open-vault/dev-settings.json` trên Linux, `~/Library/Application Support/open-vault/dev-settings.json` trên macOS, `%APPDATA%\open-vault\dev-settings.json` trên Windows) — **không bao giờ lưu trong `.openvault/config.json`** để tránh Vault tải từ ngoài tự ý bật cầu nối CLI.
+- **Tách khỏi dữ liệu Vault:** Trạng thái bật/tắt được lưu ở thư mục cấu hình của hệ điều hành (`~/.config/openvault/dev-settings.json` trên Linux, `~/Library/Application Support/openvault/dev-settings.json` trên macOS, `%APPDATA%\openvault\dev-settings.json` trên Windows) — **không bao giờ lưu trong `.openvault/`** để tránh Vault tải từ ngoài tự ý bật cầu nối CLI.
 - **Khóa phiên ngẫu nhiên (`0600`):** Mỗi lần bật, ứng dụng tạo khóa 128-bit lưu vào `dev-server.json` chỉ cho phép tài khoản chủ sở hữu OS đọc (`chmod 0600`).
 - **Chống CSRF / DNS Rebinding:** Từ chối mọi request chứa header `Origin`, sai `Host`, hoặc thiếu `X-VaultShell-Dev-Token`.
 
@@ -79,7 +79,7 @@ vaultshell dev screenshot --all -t audit
 vaultshell dev screenshot --full --json
 ```
 
-> Thư mục lưu mặc định khi không truyền `-o/--out`: `~/.local/share/open-vault/screenshots` trên Linux (`%LOCALAPPDATA%\open-vault\screenshots` trên Windows), hoặc biến môi trường `VAULTSHELL_SCREENSHOT_DIR`.
+> Thư mục lưu mặc định khi không truyền `-o/--out`: `~/.local/share/openvault/screenshots` trên Linux (`%LOCALAPPDATA%\openvault\screenshots` trên Windows), hoặc biến môi trường `VAULTSHELL_SCREENSHOT_DIR`.
 
 ### 4.3 Phát triển & Tải lại nóng Plugin (`plugins` / `plugin` / `reload`)
 
